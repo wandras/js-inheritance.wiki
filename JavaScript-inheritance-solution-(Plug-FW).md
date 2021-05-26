@@ -42,12 +42,12 @@ p instanceof Person // true
 p.constructor === Person // true
 Person.parent === Class // true, Class super-constructor is the constructor parent
 ```
-To clarify last comparison, it is true as `Class` is the parent constructor of all the newly-defined classes which do not inherit from another specific parent.
+To clarify the last comparison, it equals _true_ as `Class` is the parent constructor of all the newly-defined classes which do not inherit from another specific parent.
 <br />
 More explicitly, a class may also be defined by extending the `Class` super-constructor itself:
 ```js//
 var Person = Class.extend(function() {
-    /* code here... */
+    /* class body */
 });
 ```
 
@@ -80,18 +80,18 @@ w.setAge(30) // a simple setter/getter test
 w.getAge() // 30, ok
 ```
 
-Regarding inherited method with encapsulation of private members, it is useful noticing that they operate with the private members in the scope they have been defined, as for any class implementation of mainstream languages:
+Regarding inherited method with encapsulation of private members, it is worth noticing that they operate with private members in the scope they have been defined, as for any class implementation of other mainstream languages:
 ```js//
 w.setPlanet("Venus")
 w.getPlanet() // "Venus"
 p.getPlanet() // "Venus" even here!
 ```
 The `w.status` property is set by the `init` method of `Person` class, so it is bound to that scope (or closure, to be more JavaScript-specific).<br />
-Again, if `parent.init` method was not invoked by the child class, the `w.status` property would have returned undefined, as no `status` property in `Person` is set out of the `init` method.<br />
-Any `init` method can be invoked either within the class body, as made in `Woman` class, or over an instance:
+Again, if `this.parent.init` method was not invoked inside the `Woman` class, the `w.status` property would have returned undefined, as no `status` property in `Person` is set out of the `init` method.<br />
+The `init` method can be invoked either within the class body or over an instance:
 ```js//
-w.init() // reinitialize the object
-w.parent.init.call(w) // reinvoke only the parent initialization function in the instance scope
+w.init() // called to reinitialize the object
+w.parent.init.call(w) // invoke the parent initialization function in the instance scope
 ```
 
 
@@ -116,15 +116,15 @@ One of the most important benefits of the prototypal chain used in JavaScript na
 w.getPlanet === p.getPlanet // true
 w.getPlanet === w.parent.getPlanet // true
 ```
-It is reached through the native prototypal chain, so that we may check the `__proto__` property and the original values overridden in child classes:
+It is reached through the native prototypal chain, so that we may inspect the `__proto__` property and the original values overridden in child classes:
 ```js//
 w.__proto__.chromosome // "XX"
 w.__proto__.__proto__.chromosome // "XX|XY"
 ```
-In the implementation of the solution, no `__proto__` property was manually set, so it would be considered safe for browsers backward-compatibility, even if it was not a project constraint.
+In the implementation of the solution, no `__proto__` property was manually set, therefore it is safe for browsers backward-compatibility, although it was not a project constraint.
 
-We want to proceed with a `Woman` sister class, to check if there is some promiscuity of the prototypes in their inheritance.<br />
-Just to check how construction arguments are managed, we add some argument:
+We want to proceed creating a `Woman` sister class, to check if there is some promiscuity of the prototypes in their inheritance tree.<br />
+To check how construction arguments are managed, we add some argument:
 ```js//
 var Man = Person.extend(function() {
     this.chromosome = "XY";
@@ -162,7 +162,7 @@ m.getPlanet() // "Venus", exactly. This method references the `Person` prototype
 ```
 Does the prototype of `Man` share something with the one of `Woman` or are they kept separate, as we would expect?
 ```js//
-m.getAge // undefined, no Woman specific properties are received
+m.getAge // undefined, it belongs to Woman only and no properties are received from Woman class
 
 m instanceof Man // true
 m instanceof Woman // false
@@ -175,17 +175,16 @@ m.constructor.parent.parent === Class // true
 ```
 
 ## Reflection method
-Any class may be instantiated even through a static method, which arguments received are passed to the `init` method of the instance.
+Any class may be also instantiated through the `construct` static method, which arguments received are passed to the `init` method of the instance.
 ```js//
 var n = Man.construct(4, "student");
 ```
-Every class receives this static method from `Class` super-constructor:
+Every class receives this static method from `Class` super-constructor, as well as the `Class.extend` method, which is also shared across all classes:
 ```js//
 Man.construct === Class.construct // true
+Man.extend === Class.extend // true
 ```
-as well as the `Class.extend` method, which is also shared across all classes.<br />
-It is particularly useful when the instance must be created programatically, passing to the constructor a variable number of arguments.<br />
-In this case infact, the `construct` static method may be invoked through the `Function.prototype.apply` method:
+It is particularly useful when the instance must be created programatically, passing to the constructor a variable number of arguments. In such cases, the `construct` static method may be invoked through the `Function.prototype.apply` method:
 ```js//
 var n = Man.construct.apply(Man, arguments);
 ```
