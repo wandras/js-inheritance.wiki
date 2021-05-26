@@ -113,7 +113,7 @@ It is reached through the native prototypal chain, so that we may check the `__p
 w.__proto__.chromosome // "XX"
 w.__proto__.__proto__.chromosome // "XX|XY"
 ```
-In the implementation of the solution, no `__proto__` property was manually set, so it would be considered safe for browsers retro-compatibility, even if it was not a project constraint.
+In the implementation of the solution, no `__proto__` property was manually set, so it would be considered safe for browsers backward-compatibility, even if it was not a project constraint.
 
 We want to proceed with a `Woman` sister class, to check if there is some promiscuity of the prototypes in their inheritance.<br />
 Just to check how construction arguments are managed, we add some argument:
