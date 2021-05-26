@@ -38,6 +38,7 @@ p.constructor === Person // true
 Person.parent === Class // true, Class super-constructor is the constructor parent
 ```
 To clarify last comparison, it is true as Class is the constructor parent of all the newly-defined classes which do not inherit from a specific parent.
+<br />
 More explicitly, a class may also be defined by extending the Class super-constructor itself:
 ```js//
 var Person = Class.extend(function() {
@@ -66,9 +67,18 @@ Let's check how an instance of Woman behaves:
 ```js//
 var w = new Woman();
 
-p.status // "alive", it has been defined by the parent init method, expliticly invoked in Woman init method
-p.getSex() // "Female", and infact w.chromosome is "XX"
-p.getPlanet() // "Earth" as this method is inherited and bound to the parent private member _planet
+w.status // "alive", it has been defined by the parent init method, expliticly invoked in Woman init method
+w.getSex() // "Female", and infact w.chromosome is "XX"
+w.getPlanet() // "Earth" as this method is inherited and bound to the parent private member _planet
 ```
+
+As above, we want to check the object type as instance of its constructor and parent constructors:
+```js//
+w instanceof Woman // true
+w instanceof Person // true
+w instanceof Class // true
+```
+
+
 
 
