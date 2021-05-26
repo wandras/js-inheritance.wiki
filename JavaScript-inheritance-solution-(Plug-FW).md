@@ -136,8 +136,8 @@ var Man = Person.extend(function() {
     }
 });
 ```
-As you can see, arguments are passed to the constructor function, which `init`. The constructor itself does not receive them.<br />
-is Let's see how it works:
+As you can see, arguments are passed to the constructor function, which is `init`. The constructor itself does not receive them.<br />
+Let's see how it works:
 ```js//
 var m = new Man(7, "bricklayer")
 m.status // undefined, as no parent.init method was invoked
