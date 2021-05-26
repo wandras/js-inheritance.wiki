@@ -136,7 +136,7 @@ var Man = Person.extend(function() {
     }
 });
 ```
-As you can see, arguments are passed to the constructor function, which is `init`. The constructor itself does not receive them.<br />
+As you can see, arguments are passed to the initialization function, which is `init`. The constructor does not receive them.<br />
 Let's see how it works:
 ```js//
 var m = new Man(7, "bricklayer")
@@ -153,7 +153,7 @@ m.getSex() // "Male", infact m.chromosome equals "XY"
 m.getPlanet() // "Venus", exactly. This method references the `Person` prototype which has been changed by the `Woman` instance with w.setPlanet()
 ```
 Does the prototype of `Man` share something with the one of `Woman` or are they kept separate, as we would expect?
-```//js
+```js//
 m.getAge // undefined, no Woman specific properties are received
 
 m instanceof Man // true
