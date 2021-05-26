@@ -129,7 +129,7 @@ var Man = Person.extend(function() {
     };
     this.work = function() {
         this.status = "working";
-        this.wage = 200 * skillLevel;
+        this.wage = 200 * this.skillLevel;
     };
     this.getJob = function() {
         return _job;
