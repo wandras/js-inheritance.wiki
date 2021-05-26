@@ -32,7 +32,7 @@ p.getPlanet() // "Earth"
 ```
 
 Nothing strange here, all the properties are behaving as we would expect.
-To be sure of the inheritance, we may do some check:
+To be sure of the inheritance, we make some check:
 
 ```js//
 p instanceof Class // true, Class is the super-constructor
@@ -40,16 +40,16 @@ p instanceof Person // true
 p.constructor === Person // true
 Person.parent === Class // true, Class super-constructor is the constructor parent
 ```
-To clarify last comparison, it is true as Class is the constructor parent of all the newly-defined classes which do not inherit from a specific parent.
+To clarify last comparison, it is true as `Class` is the parent constructor of all the newly-defined classes which do not inherit from another specific parent.
 <br />
-More explicitly, a class may also be defined by extending the Class super-constructor itself:
+More explicitly, a class may also be defined by extending the `Class` super-constructor itself:
 ```js//
 var Person = Class.extend(function() {
     /* code here... */
 });
 ```
 
-Let's extend the Person class with a more specific class:
+Let's extend the `Person` class with a more specific class:
 
 ```js//
 var Woman = Person.extend(function() {
@@ -159,4 +159,8 @@ m instanceof Man // true
 m instanceof Woman // false
 m instanceof Person // true, the parent class
 m instanceof Class // true
+
+m.constructor === Man // true
+m.constructor.parent === Person // true
+m.constructor.parent.parent === Class // true
 ```
