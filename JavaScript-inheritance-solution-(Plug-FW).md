@@ -124,7 +124,7 @@ var Man = Person.extend(function(skillLevel, job) {
     
     this.init = function() {
         this.wage = 0;
-        this.skillLevel= skillLevel;
+        this.skillLevel = skillLevel;
         _job = job;
     };
     this.work = function() {
