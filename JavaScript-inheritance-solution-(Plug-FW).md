@@ -118,11 +118,11 @@ In the implementation of the solution, no `__proto__` property was manually set,
 We want to proceed with a `Woman` sister class, to check if there is some promiscuity of the prototypes in their inheritance.<br />
 Just to check how construction arguments are managed, we add some argument:
 ```js//
-var Man = Person.extend(function(skillLevel, job) {
+var Man = Person.extend(function() {
     this.chromosome = "XY";
     var _job;
     
-    this.init = function() {
+    this.init = function(skillLevel, job) {
         this.wage = 0;
         this.skillLevel = skillLevel;
         _job = job;
@@ -136,20 +136,21 @@ var Man = Person.extend(function(skillLevel, job) {
     }
 });
 ```
-Let's see how it works:
+As you can see, arguments are passed to the constructor function, which `init`. The constructor itself does not receive them.<br />
+is Let's see how it works:
 ```js//
 var m = new Man(7, "bricklayer")
-m.status // "alive"
+m.status // undefined, as no parent.init method was invoked
 
 m.getJob() // "bricklayer"
 m.wage // 0
 
 m.work()
-m.status // "working", overridden an inherited property
+m.status // "working"
 m.wage // 1400, correct
 
 m.getSex() // "Male", infact m.chromosome equals "XY"
-m.getPlanet() // "Venus", as it references the `Person` prototype which has been changed by the `Woman` instance
+m.getPlanet() // "Venus", exactly. This method references the `Person` prototype which has been changed by the `Woman` instance with w.setPlanet()
 ```
 Does the prototype of `Man` share something with the one of `Woman` or are they kept separate, as we would expect?
 ```//js
