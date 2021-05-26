@@ -1,3 +1,5 @@
+Plug FW inheritance solution makes use of the prototypal chain inheritance, which is JavaScript native method for inheritance. It answers to specific project goals, explained elsewhere.<br />
+In this article we want to test its implementation (/main.js file in this repository).<br />
 Let's create a generic class:
 ```js//
 var Person = new Class(function() {
@@ -66,7 +68,7 @@ var Woman = Person.extend(function() {
     };
 });
 ```
-Let's check how an instance of Woman behaves:
+Let's check how an instance of `Woman` behaves:
 ```js//
 var w = new Woman();
 
