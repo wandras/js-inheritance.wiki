@@ -80,14 +80,14 @@ w.setAge(30) // a simple setter/getter test
 w.getAge() // 30, ok
 ```
 
-Regarding inherited method with encapsulation of private members, it is worth noticing that they operate with private members in the scope they have been defined, as for any class implementation of other mainstream languages:
+Regarding inherited methods encapsulating private members, it is worth noticing that they operate with private members in the scope in which they have been defined, as for any class implementation of other mainstream languages:
 ```js//
 w.setPlanet("Venus")
 w.getPlanet() // "Venus"
 p.getPlanet() // "Venus" even here!
 ```
 The `w.status` property is set by the `init` method of `Person` class, so it is bound to that scope (or closure, to be more JavaScript-specific).<br />
-Again, if `this.parent.init` method was not invoked inside the `Woman` class, the `w.status` property would have returned undefined, as no `status` property in `Person` is set out of the `init` method.<br />
+Again, if `this.parent.init` method was not invoked inside the `Woman` class, the `w.status` property would have been undefined, as the `status` property in `Person` is not defined elsewhere out of the `init` method.<br />
 The `init` method can be invoked either within the class body or over an instance:
 ```js//
 w.init() // called to reinitialize the object
@@ -105,13 +105,13 @@ w.constructor === Woman // true
 Woman.parent === Person // true
 Woman.parent.parent === Class // true, we walked the constructor parents chain as far as the super-constructor
 ```
-As you may have noticed, any instance holds a reference to the parent instance. So we may do a cross check:
+As you may have noticed, any instance holds a reference to the parent instance. Let's do a cross check:
 ```js//
 w.parent.constructor === Person // true
 w.parent.chromosome // "XX|XY", as expected
 ```
 
-One of the most important benefits of the prototypal chain used in JavaScript native inheritance is the memory allocation: inherited methods and properties are not a copy, they are the same and share the same memory location:
+One of the most important benefits of the prototypal chain used in JavaScript native inheritance is the memory allocation: inherited methods and properties are not a copy, they are the same, sharing the same memory location:
 ```js//
 w.getPlanet === p.getPlanet // true
 w.getPlanet === w.parent.getPlanet // true
@@ -121,7 +121,7 @@ It is reached through the native prototypal chain, so that we may inspect the `_
 w.__proto__.chromosome // "XX"
 w.__proto__.__proto__.chromosome // "XX|XY"
 ```
-In the implementation of the solution, no `__proto__` property was manually set, therefore it is safe for browsers backward-compatibility, although it was not a project constraint.
+The above is shown to explain how the solution works; no `__proto__` property was manually set, respecting the ECMAScript 2015 standards which deprecate the use of the property.
 
 We want to proceed creating a `Woman` sister class, to check if there is some promiscuity of the prototypes in their inheritance tree.<br />
 To check how construction arguments are managed, we add some argument:
