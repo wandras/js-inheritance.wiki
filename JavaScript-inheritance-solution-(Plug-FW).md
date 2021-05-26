@@ -87,7 +87,13 @@ w.getPlanet() // "Venus"
 p.getPlanet() // "Venus" even here!
 ```
 The `w.status` property is set by the `init` method of `Person` class, so it is bound to that scope (or closure, to be more JavaScript-specific).<br />
-Again, if `parent.init` method was not invoked by the child class, the `w.status` property would have returned undefined, as no `status` property in `Person` is set out of the `init` method.
+Again, if `parent.init` method was not invoked by the child class, the `w.status` property would have returned undefined, as no `status` property in `Person` is set out of the `init` method.<br />
+Any `init` method can be invoked either within the class body, as made in `Woman` class, or over an instance:
+```js//
+w.init() // reinitialize the object
+w.parent.init.call(w) // reinvoke only the parent initialization function in the instance scope
+```
+
 
 As done above for `Person` instance, we want to check the object type as instance of its constructor and parent constructors:
 ```js//
