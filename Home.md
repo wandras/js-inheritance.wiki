@@ -71,11 +71,11 @@ Let's check how an instance of Woman behaves:
 var w = new Woman();
 
 w.status // "alive", it has been defined by the parent init method, expliticly invoked in Woman init method
-w.getSex() // "Female", and infact w.chromosome is "XX"
+w.getSex() // "Female", infact w.chromosome is "XX"
 w.getPlanet() // "Earth" as this method is inherited and bound to the parent private member _planet
 
 w.setAge(30) // a simple setter/getter test
-w.getAge() // 30
+w.getAge() // 30, ok
 ```
 
 Regarding inherited method with encapsulation of private members, it is useful noticing that they operate with the private members in the scope they have been defined, as for any class implementation of mainstream languages:
@@ -115,13 +115,48 @@ w.__proto__.__proto__.chromosome // "XX|XY"
 ```
 In the implementation of the solution, no `__proto__` property was manually set, so it would be considered safe for browsers retro-compatibility, even if it was not a project constraint.
 
-We want to proceed with a `Woman` sister class, to check if there is some promiscuity of the prototypes in their inheritance:
+We want to proceed with a `Woman` sister class, to check if there is some promiscuity of the prototypes in their inheritance.<br />
+Just to check how construction arguments are managed, we add some argument:
 ```js//
-var Man = Person.extend(function() {
+var Man = Person.extend(function(skillLevel, job) {
     this.chromosome = "XY";
+    var _job;
     
     this.init = function() {
-        this.
+        this.wage = 0;
+        this.skillLevel= skillLevel;
+        _job = job;
     };
+    this.work = function() {
+        this.status = "working";
+        this.wage = 200 * skillLevel;
+    };
+    this.getJob = function() {
+        return _job;
+    }
 });
+```
+Let's see how it works:
+```js//
+var m = new Man(7, "bricklayer")
+m.status // "alive"
+
+m.getJob() // "bricklayer"
+m.wage // 0
+
+m.work()
+m.status // "working", overridden an inherited property
+m.wage // 1400, correct
+
+m.getSex() // "Male", infact m.chromosome equals "XY"
+m.getPlanet() // "Venus", as it references the `Person` prototype which has been changed by the `Woman` instance
+```
+Does the prototype of `Man` share something with the one of `Woman` or are they kept separate, as we would expect?
+```//js
+m.getAge // undefined, no Woman specific properties are received
+
+m instanceof Man // true
+m instanceof Woman // false
+m instanceof Person // true, the parent class
+m instanceof Class // true
 ```
