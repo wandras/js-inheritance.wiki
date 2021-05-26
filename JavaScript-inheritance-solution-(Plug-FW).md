@@ -1,5 +1,5 @@
-Plug FW inheritance solution makes use of the prototypal chain inheritance, which is JavaScript native method for inheritance. It answers to specific project goals, explained elsewhere.<br />
-In this article we want to test its implementation (/main.js file in this repository).<br />
+Plug FW inheritance solution makes use of the prototypal chain inheritance, which is the JavaScript native method for inheritance, as intended by its creator Brendan Eich in 1993. The solution answers to specific project goals, explained elsewhere.<br />
+In this article we want to test its implementation ([/main.js](https://github.com/wandras/js-inheritance/blob/main/main.js) file in this repository).<br />
 Let's create a generic class:
 ```js//
 var Person = new Class(function() {
@@ -29,7 +29,7 @@ We create an instance of the newly created class, checking some properties and m
 var p = new Person();
 
 p.status // "alive"
-p.getSex() // undefined, no condition matched with p.chromosome
+p.getSex() // undefined, no condition matched with the current value of p.chromosome
 p.getPlanet() // "Earth"
 ```
 
@@ -82,7 +82,7 @@ w.getAge() // 30, ok
 
 Regarding inherited method with encapsulation of private members, it is useful noticing that they operate with the private members in the scope they have been defined, as for any class implementation of mainstream languages:
 ```js//
-w.setPlanet('Venus')
+w.setPlanet("Venus")
 w.getPlanet() // "Venus"
 p.getPlanet() // "Venus" even here!
 ```
@@ -167,3 +167,20 @@ m.constructor === Man // true
 m.constructor.parent === Person // true
 m.constructor.parent.parent === Class // true
 ```
+
+## Reflection method
+Any class may be instantiated even through a static method, which arguments received are passed to the `init` method of the instance.
+```js//
+var n = Man.construct(4, "student");
+```
+Every class receives this static method from `Class` super-constructor:
+```js//
+Man.construct === Class.construct // true
+```
+as well as the `Class.extend` method, which is also shared across all classes.<br />
+It is particularly useful when the instance must be created programatically, passing to the constructor a variable number of arguments.<br />
+In this case infact, the `construct` static method may be invoked through the `Function.prototype.apply` method:
+```js//
+var n = Man.construct.apply(Man, arguments);
+```
+This is not feasible natively with constructor functions, which instance is callable only through the `new` keyword.
