@@ -39,6 +39,7 @@ To be sure of the inheritance, we make some check:
 ```js//
 p instanceof Class // true, Class is the super-constructor
 p instanceof Person // true
+
 p.constructor === Person // true
 Person.parent === Class // true, Class super-constructor is the constructor parent
 ```
@@ -121,9 +122,9 @@ It is reached through the native prototypal chain, so that we may inspect the `_
 w.__proto__.chromosome // "XX"
 w.__proto__.__proto__.chromosome // "XX|XY"
 ```
-The above is shown to explain how the solution works; no `__proto__` property was manually set, respecting the ECMAScript 2015 standards which deprecate the use of the property.
+The above is shown to explain how the solution works; no `__proto__` property was manually set, respecting the ECMAScript 2015 standards which deprecate the use of this property.
 
-We want to proceed creating a `Woman` sister class, to check if there is some promiscuity of the prototypes in their inheritance tree.<br />
+We want to proceed creating a `Woman` sibling class, to check if there is some promiscuity of the prototypes in their inheritance tree.<br />
 To check how construction arguments are managed, we add some argument:
 ```js//
 var Man = Person.extend(function() {
