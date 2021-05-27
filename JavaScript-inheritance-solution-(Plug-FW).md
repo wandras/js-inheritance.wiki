@@ -187,6 +187,6 @@ Man.extend === Class.extend // true
 ```
 It is particularly useful when the instance must be created programatically, passing to the constructor a variable number of arguments. In such cases, the `construct` static method may be invoked through the `Function.prototype.apply` method:
 ```js//
-var n = Man.construct(arguments);
+var n = Man.construct.apply(this, arguments);
 ```
 This is not feasible natively with constructor functions, which instance is callable only through the `new` keyword.
