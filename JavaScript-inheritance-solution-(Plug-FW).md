@@ -1,5 +1,7 @@
 Plug FW inheritance solution makes use of the prototypal chain inheritance, which is the JavaScript native method for inheritance, as intended by its creator Brendan Eich in 1993. The solution answers to specific project goals, explained elsewhere.<br />
-In this article we want to test its implementation ([/main.js](https://github.com/wandras/js-inheritance/blob/main/main.js) file in this repository).<br />
+In this article we want to test its implementation ([/main.js](https://github.com/wandras/js-inheritance/blob/main/main.js) file in this repository).
+
+## Class definition and instantiation
 Let's create a generic class:
 ```js//
 var Person = new Class(function() {
@@ -24,7 +26,7 @@ var Person = new Class(function() {
     };
 });
 ```
-We create an instance of the newly created class, checking some properties and methods:
+We want to create an instance of the newly created class, checking some properties and methods:
 ```js//
 var p = new Person();
 
@@ -52,6 +54,7 @@ var Person = Class.extend(function() {
 });
 ```
 
+## Extending classes
 Let's extend the `Person` class with a more specific class:
 
 ```js//
@@ -81,6 +84,8 @@ w.setAge(30) // a simple setter/getter test
 w.getAge() // 30, ok
 ```
 
+
+## Private members and inheritance
 Regarding inherited methods encapsulating private members, it is worth noticing that they operate with private members in the scope in which they have been defined, as for any class implementation of other mainstream languages:
 ```js//
 w.setPlanet("Venus")
@@ -112,6 +117,7 @@ w.parent.constructor === Person // true
 w.parent.chromosome // "XX|XY", as expected
 ```
 
+## Memory allocation in the prototypal chain
 One of the most important benefits of the prototypal chain used in JavaScript native inheritance is the memory allocation: inherited methods and properties are not a copy, they are the same, sharing the same memory location:
 ```js//
 w.getPlanet === p.getPlanet // true
@@ -124,6 +130,7 @@ w.__proto__.__proto__.chromosome // "XX|XY"
 ```
 The above is shown to explain how the solution works; no `__proto__` property was manually set, respecting the ECMAScript 2015 standards which deprecate the use of this property.
 
+## Arguments management
 We want to proceed creating a `Woman` sibling class, to check if there is some promiscuity of the prototypes in their inheritance tree.<br />
 To check how construction arguments are managed, we add some argument:
 ```js//
@@ -175,7 +182,7 @@ m.constructor.parent === Person // true
 m.constructor.parent.parent === Class // true
 ```
 
-## Reflection method
+## Class reflection
 Any class may be also instantiated through the `construct` static method, which arguments received are passed to the `init` method of the instance.
 ```js//
 var n = Man.construct(4, "student");
