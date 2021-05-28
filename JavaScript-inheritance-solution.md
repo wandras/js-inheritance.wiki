@@ -1,8 +1,9 @@
-Plug FW inheritance solution makes use of the prototypal chain inheritance, which is the JavaScript native method for inheritance, as intended by its creator Brendan Eich in 1993. The solution answers to specific project goals, explained elsewhere.<br />
+Plug FW inheritance solution makes use of the prototypal chain inheritance, which is the JavaScript native method for inheritance, as intended by its creator Brendan Eich in 1993. The solution answers to specific project goals, explained elsewhere.
+
 In this article we want to test its implementation ([/main.js](https://github.com/wandras/js-inheritance/blob/main/main.js) file in this repository).
 
 ## Class definition and instantiation
-Let's create a generic class:
+Let's define a generic class `Person`:
 ```js//
 var Person = new Class(function() {
     this.chromosome = "XX|XY";
@@ -26,7 +27,8 @@ var Person = new Class(function() {
     };
 });
 ```
-We want to create an instance of the newly created class, checking some properties and methods:
+The first thing to notice is the use of an `init` method, which is triggered when an instance is created.<br />
+So we want to create an instance of the newly created class, checking some properties and methods:
 ```js//
 var p = new Person();
 
@@ -72,6 +74,8 @@ var Woman = Person.extend(function() {
     };
 });
 ```
+You may have noticed that inside the `init` method it has been invoked the parent initialization: the implementation always exposes the `parent` property, a reference to the parent instance. The instantiation of a  child class never triggers the parent initialization, as it happens in other languages. So if it is needed, the parent initialization must be called explicitly.
+ 
 Let's check how an instance of `Woman` behaves:
 ```js//
 var w = new Woman();
@@ -84,14 +88,6 @@ w.setAge(30) // a simple setter/getter test
 w.getAge() // 30, ok
 ```
 
-
-## Private members and inheritance
-Regarding inherited methods encapsulating private members, it is worth noticing that they operate with private members in the scope in which they have been defined, as for any class implementation of other mainstream languages:
-```js//
-w.setPlanet("Venus")
-w.getPlanet() // "Venus"
-p.getPlanet() // "Venus" even here!
-```
 The `w.status` property is set by the `init` method of `Person` class, so it is bound to that scope (or closure, to be more JavaScript-specific).<br />
 Again, if `this.parent.init` method was not invoked inside the `Woman` class, the `w.status` property would have been undefined, as the `status` property in `Person` is not defined elsewhere out of the `init` method.<br />
 The `init` method can be invoked either within the class body or over an instance:
@@ -100,6 +96,21 @@ w.init() // called to reinitialize the object
 w.parent.init.call(w) // invoke the parent initialization function in the instance scope
 ```
 
+
+## Private members and inheritance
+Regarding inherited methods encapsulating private members, it is worth noticing that they operate with private members in the scope in which they have been defined, as for any class implementation of other mainstream languages:
+```js//
+w.setPlanet("Venus")
+w.getPlanet() // "Venus"
+p.getPlanet() // "Venus" even here!
+```
+Why the planet has changed even for the instance of `Person`?
+
+It happens because every constructor has a `prototype`, and every child class inherits from the prototype of the parent class.
+The `prototype` is an object referenced by the constructor, therefore any changes applied to it by instances of child classes have an effect on the instance of the parent class, even future instances.
+
+This is **the most peculiar behaviour** of JavaScript inheritance which has no symmetry in other C-like languages with a typical OOP model.
+It is important noticing that this behaviour is not solution-specific, it would be obtained all the same from a basic prototypal inheritance built over the `prototype` chain in JavaScript.
 
 As done above for `Person` instance, we want to check the object type as instance of its constructor and parent constructors:
 ```js//
@@ -128,7 +139,7 @@ It is reached through the native prototypal chain, so that we may inspect the `_
 w.__proto__.chromosome // "XX"
 w.__proto__.__proto__.chromosome // "XX|XY"
 ```
-The above is shown to explain how the solution works; no `__proto__` property was manually set, respecting the ECMAScript 2015 standards which deprecate the use of this property.
+The above is shown to explain how the solution works; no `__proto__` property was manually set, respecting the ECMAScript 2015 standards which deprecate its use.
 
 ## Arguments management
 We want to proceed creating a `Woman` sibling class, to check if there is some promiscuity of the prototypes in their inheritance tree.<br />
@@ -137,19 +148,20 @@ To check how construction arguments are managed, we add some argument:
 var Man = Person.extend(function() {
     this.chromosome = "XY";
     var _job;
+    var _skillLevel;
     
     this.init = function(skillLevel, job) {
         this.wage = 0;
-        this.skillLevel = skillLevel;
+        _skillLevel = skillLevel;
         _job = job;
     };
     this.work = function() {
         this.status = "working";
-        this.wage = 200 * this.skillLevel;
+        this.wage = 200 * _skillLevel;
     };
     this.getJob = function() {
         return _job;
-    }
+    };
 });
 ```
 As you can see, arguments are passed to the initialization function, which is `init`. The constructor does not receive them.<br />
