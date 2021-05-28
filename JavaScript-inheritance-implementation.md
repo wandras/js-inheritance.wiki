@@ -27,7 +27,7 @@ var Person = new Class(function() {
     };
 });
 ```
-The first thing to notice is the use of an `init` method, which is triggered when an instance is created.<br />
+The first thing to notice is the use of an `init` method, which is **triggered when an instance is created.**<br />
 So we want to create an instance of the newly created class, checking some properties and methods:
 ```js//
 var p = new Person();
@@ -104,13 +104,20 @@ w.setPlanet("Venus")
 w.getPlanet() // "Venus"
 p.getPlanet() // "Venus" even here!
 ```
-Why the planet has changed even for the instance of `Person`?
+Why the planet returned has changed even for the instance of `Person`?
 
-It happens because every constructor has a `prototype`, and every child class inherits from the prototype of the parent class.
-The `prototype` is an object referenced by the constructor, therefore any changes applied to it by instances of child classes have an effect on the instance of the parent class, even future instances.
+Invoking `w.setPlanet()` we are editing the private member `_planet` which resides in a closure inside the parent instance.
+<!--It happens because every constructor has a `prototype`, and every child class inherits from the prototype of the parent class.<br />
+The `prototype` is an object referenced by the constructor, therefore any changes applied to it by instances of child classes have an effect on the instance of the parent class, even future instances:-->
 
+```js//
+var person2 = new Person();
+person2.getPlanet() // "Venus"
+```
+<!--
 This is **the most peculiar behaviour** of JavaScript inheritance which has no symmetry in other C-like languages with a typical OOP model.
 It is important noticing that this behaviour is not solution-specific, it would be obtained all the same from a basic prototypal inheritance built over the `prototype` chain in JavaScript.
+-->
 
 As done above for `Person` instance, we want to check the object type as instance of its constructor and parent constructors:
 ```js//
