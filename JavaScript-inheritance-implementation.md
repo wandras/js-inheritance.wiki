@@ -113,7 +113,7 @@ Why the planet returned has changed even for the instance of `Person`?
 
 Invoking `w.setPlanet()` we are editing the private member `_planet` which resides in a closure inside the parent instance.
 It happens because every constructor has a `prototype`, and every child class inherits from the prototype of the parent class.<br />
-The `prototype` is an object referenced by the constructor, therefore any changes applied to it by instances of child classes have an effect on the instance of the parent class, even future instances:
+The `prototype` <u>is an object</u> referenced by the constructor, therefore any changes applied to it by instances of child classes have an effect on the instance of the parent class, even future instances:
 
 ```js//
 var person2 = new Person();
