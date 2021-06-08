@@ -93,8 +93,13 @@ Again, if `this.parent.init` method was not invoked inside the `Woman` class, th
 The `init` method can be invoked either within the class body or over an instance:
 ```js//
 w.init() // called to reinitialize the object
-w.parent.init.call(w) // invoke the parent initialization function in the instance scope
+w.parent.init() // reinitialize the parent
 ```
+A useful application of JavaScript scope-injection is the reuse of parent initialization in the scope of the child class, within the class body:
+```js//
+this.parent.init.call(this) // invoke the parent initialization function in the instance scope
+```
+The keyword ```this``` contained in the parent initialization function will point to the child instance.
 
 
 ## Private members and inheritance
@@ -107,17 +112,19 @@ p.getPlanet() // "Venus" even here!
 Why the planet returned has changed even for the instance of `Person`?
 
 Invoking `w.setPlanet()` we are editing the private member `_planet` which resides in a closure inside the parent instance.
-<!--It happens because every constructor has a `prototype`, and every child class inherits from the prototype of the parent class.<br />
-The `prototype` is an object referenced by the constructor, therefore any changes applied to it by instances of child classes have an effect on the instance of the parent class, even future instances:-->
+It happens because every constructor has a `prototype`, and every child class inherits from the prototype of the parent class.<br />
+The `prototype` is an object referenced by the constructor, therefore any changes applied to it by instances of child classes have an effect on the instance of the parent class, even future instances:
 
 ```js//
 var person2 = new Person();
 person2.getPlanet() // "Venus"
 ```
-<!--
+
 This is **the most peculiar behaviour** of JavaScript inheritance which has no symmetry in other C-like languages with a typical OOP model.
+In other C-like languages, an instance of the parent would always follow the dynamic class definition, creating a new object with attributes and methods reflecting the class structure.
+
 It is important noticing that this behaviour is not solution-specific, it would be obtained all the same from a basic prototypal inheritance built over the `prototype` chain in JavaScript.
--->
+
 
 As done above for `Person` instance, we want to check the object type as instance of its constructor and parent constructors:
 ```js//
