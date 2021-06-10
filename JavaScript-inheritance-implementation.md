@@ -111,7 +111,7 @@ p.getPlanet() // "Venus" even here!
 ```
 Why the planet returned has changed even for the instance of `Person`?
 
-The inherited method `w.setPlanet()` works on the private member `_planet` which resides in a closure **held by the parent prototype**, not by the instance. Even if the instance is new, the closure in the parent prototype is not. The closure remains the same and is kept in a single specific memory allocation. Any instance operating on parents private members, even future ones, interacts with them inside a closure:
+The inherited method `w.setPlanet()` works on the private member `_planet` which resides in a closure **held by the parent prototype**, not by the instance. Even if the instance is new, the closure in the parent prototype is not. The closure remains the same and is kept in a single specific memory location. Any instance operating on parents private members, even future ones, interacts with them inside a closure:
 
 ```js//
 var person2 = new Person();
