@@ -92,18 +92,18 @@ The `w.status` property is set by the `init` method of `Person` class, so it is 
 Again, if `this.parent.init` method was not invoked inside the `Woman` class, the `w.status` property would have been undefined, as the `status` property in `Person` is not defined elsewhere out of the `init` method.<br />
 The `init` method can be invoked either within the class body or over an instance:
 ```js//
-w.init() // called to reinitialize the object
+w.init() // reinitialize the object
 w.parent.init() // reinitialize the parent
 ```
 A useful application of JavaScript scope-injection is the reuse of parent initialization in the scope of the child class, within the class body:
 ```js//
-this.parent.init.call(this) // invoke the parent initialization function in the instance scope
+this.parent.init.call(this) // invoke the parent initialization function in the current instance scope
 ```
 The keyword ```this``` contained in the parent initialization function will point to the child instance.
 
 
 ## Private members and inheritance
-Regarding inherited methods encapsulating private members, it is worth noticing that they operate with private members in the scope in which they have been defined, as for any class implementation of other mainstream languages:
+Regarding inherited methods encapsulating private members, it is worth noticing that private members do not follow the instance: it seems they get stuck at a constant state:
 ```js//
 w.setPlanet("Venus")
 w.getPlanet() // "Venus"
@@ -111,19 +111,16 @@ p.getPlanet() // "Venus" even here!
 ```
 Why the planet returned has changed even for the instance of `Person`?
 
-Invoking `w.setPlanet()` we are editing the private member `_planet` which resides in a closure **held by the parent prototype**.
-Every constructor has a `prototype`, and every child class inherits from the parent class prototype, therefore any change applied to it by instances of child classes has an effect on parent class instances, even future ones:
+The inherited method `w.setPlanet()` works on the private member `_planet` which resides in a closure **held by the parent prototype**, not by the instance. Even if the instance is new, the closure in the parent prototype is not. The closure remains the same and is kept in a single specific memory allocation. Any instance operating on parents private members, even future ones, interacts with them inside a closure:
 
 ```js//
 var person2 = new Person();
 person2.getPlanet() // "Venus"
 ```
 
-This is **the most peculiar behaviour** of JavaScript inheritance which has no symmetry in other C-like languages with a typical OOP model.
-In other C-like languages, an instance of the parent would always follow the dynamic class definition, creating a new object with attributes and methods reflecting the class structure.
-
-It is important noticing that this behaviour is not solution-specific, it would be obtained all the same from a basic prototypal inheritance built over the `prototype` chain in JavaScript.
-
+This behaviour of the implementation has no symmetry with typical OOP models, it depends on the usage of scoped variables used as properties.
+They are really private, as there is no access to them in any other way than a public method, but they are not properties in a strict way.
+In a loose way, they may be considered __properties__ of a class, as the closure they live in is ownership of the class itself.
 
 As done above for `Person` instance, we want to check the object type as instance of its constructor and parent constructors:
 ```js//
@@ -170,7 +167,7 @@ var Man = Person.extend(function() {
     };
     this.work = function() {
         this.status = "working";
-        this.wage = 200 * _skillLevel;
+        this.wage = _skillLevel * 100;
     };
     this.getJob = function() {
         return _job;
@@ -180,7 +177,7 @@ var Man = Person.extend(function() {
 As you can see, arguments are passed to the initialization function, which is `init`. The constructor does not receive them.<br />
 Let's see how it works:
 ```js//
-var m = new Man(7, "bricklayer")
+var m = new Man(5, "bricklayer")
 m.status // undefined, as no parent.init method was invoked
 
 m.getJob() // "bricklayer"
@@ -188,7 +185,7 @@ m.wage // 0
 
 m.work()
 m.status // "working"
-m.wage // 1400, correct
+m.wage // 500, correct
 
 m.getSex() // "Male", infact m.chromosome equals "XY"
 m.getPlanet() // "Venus", exactly. This method references the `Person` prototype which has been changed by the `Woman` instance with w.setPlanet()
@@ -210,7 +207,7 @@ m.constructor.parent.parent === Class // true
 ## Class reflection
 Any class may be also instantiated through the `construct` static method, which arguments received are passed to the `init` method of the instance.
 ```js//
-var n = Man.construct(4, "student");
+var n = Man.construct(3, "student");
 ```
 Every class receives this static method from `Class` super-constructor, as well as the `Class.extend` method, which is also shared across all classes:
 ```js//
