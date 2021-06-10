@@ -118,9 +118,9 @@ var person2 = new Person();
 person2.getPlanet() // "Venus"
 ```
 
-This behaviour of the implementation has no symmetry with typical OOP models, it depends on the usage of scoped variables used as properties.
-They are really private, as there is no access to them in any other way than a public method, but they are not properties in a strict way.
-In a loose way, they may be considered __properties__ of a class, as the closure they live in is ownership of the class itself.
+This behaviour of the implementation has no symmetry with typical OOP models, it depends on the usage of **scoped variables** we have munged as properties.
+
+The privacy is not simulated, they are really private, as there is no way to access them other than a public method. But strictly speaking, they are not properties. In a loose way, they may be considered properties of a class as the closure they live in belongs to the class itself.
 
 As done above for `Person` instance, we want to check the object type as instance of its constructor and parent constructors:
 ```js//
